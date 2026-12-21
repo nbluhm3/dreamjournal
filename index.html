@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dream journal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b22">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <svg id="stars" aria-hidden="true"></svg>
+  <svg id="moon" viewBox="-50 -50 100 100" aria-hidden="true">
+    <circle id="glow" r="62" fill="#fbeecb"/>
+    <circle id="shade" r="50" fill="#1c4b54"/>
+    <path id="lit" fill="#fbeecb"/>
+  </svg>
+  <svg id="hills" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#1b5861" d="M0 62C160 10 300 20 460 58S800 92 960 40s180-26 240-8v88H0z"/>
+    <path fill="#134049" d="M0 88C200 44 360 96 560 84S900 34 1200 80v40H0z"/>
+    <path fill="#0c2a33" d="M0 104c240-34 420 14 640 2s380-20 560 0v14H0z"/>
+  </svg>
+  <div class="wrap">
+    <h1>Dream journal</h1>
+    <p id="tonight"></p>
+    <div class="row">
+      <button class="main" id="new">Write a dream</button>
+      <button id="quick">Quick capture</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="find" hidden>
+    <label for="search">Find a dream</label>
+    <input id="search" type="search" placeholder="Any word, tag or place" autocomplete="off">
+    <div class="row" id="tagbar"></div>
+    <details>
+      <summary>Filter by place or date</summary>
+      <div class="grid">
+        <div><label for="fplace">Place</label><select id="fplace"></select></div>
+        <div><label for="from">From</label><input id="from" type="date"></div>
+        <div><label for="to">To</label><input id="to" type="date"></div>
+      </div>
+    </details>
+  </section>
+  <div class="row"><p id="status" role="status">Opening your journal…</p><button class="link" id="clear" hidden>Clear filters</button></div>
+  <section id="list" aria-label="Your dreams"></section>
+  <button id="more" hidden>Show more dreams</button>
+  <footer>
+    <button id="settings">Settings and backup</button>
+    <p class="hint" id="syncstate"></p>
+  </footer>
+</main>
+
+<dialog id="editor" aria-labelledby="edtitle">
+  <div class="bar">
+    <button id="close">Close</button>
+    <h2 id="edtitle">New dream</h2>
+    <button class="main" id="save">Save</button>
+  </div>
+  <div class="page">
+    <p id="error" role="alert" hidden></p>
+    <div>
+      <button id="record">Record your dream</button>
+      <p class="hint" id="rechint" role="status"></p>
+      <div id="recordings"></div>
+    </div>
+    <div>
+      <label for="text">What happened?</label>
+      <textarea id="text" placeholder="Speak it with the button above, or type here. Fragments are fine."></textarea>
+    </div>
+    <div class="full"><label for="title">Title (optional)</label><input id="title" autocomplete="off"></div>
+    <div class="full grid">
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+      <div><label for="place">Where you slept</label><input id="place" autocomplete="off" placeholder="Home, Grandma's, a hotel"></div>
+    </div>
+    <div class="full">
+      <div class="row" id="places" aria-label="Places you have used"></div>
+      <button id="locate" style="margin-top:8px">Use my location</button>
+      <p class="hint" id="geohint" role="status"></p>
+    </div>
+    <div class="full">
+      <label for="tag">Tags</label>
+      <div class="row" id="mytags"></div>
+      <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="tag" autocomplete="off" autocapitalize="none" placeholder="flying, ocean, old house"><button id="addtag">Add</button></div>
+      <div class="row" id="suggest" style="margin-top:8px" aria-label="Tags you have used"></div>
+    </div>
+    <div class="row"><button class="link" id="discard">Discard draft</button></div>
+  </div>
+</dialog>
+
+<dialog id="panel" aria-labelledby="pantitle">
+  <div class="bar"><h2 id="pantitle">Settings and backup</h2><button id="panclose">Close</button></div>
+  <div class="page">
+    <section>
+      <h3>Phone and desktop syncing</h3>
+      <p id="syncinfo"></p>
+      <form id="signin" hidden>
+        <div class="grid">
+          <div><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+          <div><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        </div>
+        <button class="main">Sign in</button>
+      </form>
+      <div class="row" id="signedin" hidden><button id="syncnow">Sync now</button><button class="link" id="signout">Sign out</button></div>
+    </section>
+    <section>
+      <h3>Voice and location</h3>
+      <label for="model">Turning speech into text</label>
+      <select id="model"><option value="base.en">More accurate (about 80 MB, downloaded once)</option><option value="tiny.en">Faster, for older phones (about 40 MB)</option></select>
+      <p class="hint" style="margin-bottom:12px">This happens on your device. Your recordings are not sent to a transcription company.</p>
+      <label class="check"><input type="checkbox" id="autogeo"> Fill in my location for new dreams</label>
+    </section>
+    <section>
+      <h3>Backup</h3>
+      <p>One file with every dream. It can be loaded back here, and the text can be read in any text editor.</p>
+      <label class="check"><input type="checkbox" id="withaudio" checked> Include voice recordings</label>
+      <div class="row"><button id="export">Download a backup</button><button id="import">Load a backup</button></div>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+      <p class="hint" id="backhint" role="status"></p>
+    </section>
+    <section>
+      <h3>Bring in dreams from the Claude version</h3>
+      <p>There, press “Copy all dreams as a backup”. Then paste here.</p>
+      <textarea id="paste" aria-label="Copied dreams"></textarea>
+      <button id="bring">Add these dreams</button>
+      <p class="hint" id="pastehint" role="status"></p>
+    </section>
+  </div>
+</dialog>
+
+<div id="toast" role="status" popover="manual"><span></span><button hidden>Undo</button></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
