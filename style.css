@@ -41,7 +41,9 @@ h1{font-size:clamp(36px,7vw,52px);margin-bottom:10px}
 
 /* Finding dreams */
 #find{padding-block:8px 0}
-#find .row{margin-top:12px}
+.searchline{display:flex;gap:10px}
+#settings{flex:none;width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;border-radius:10px;background:var(--hill)}
+#search{height:46px}
 .chip{min-height:44px;padding:6px 14px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--moon);border-color:var(--moon);color:#17343a;font-weight:600}
 details{margin-top:8px}
@@ -90,7 +92,6 @@ dialog.quick .main,dialog.quick #record.on{background:#8a4a3d;border-color:#8a4a
 }
 
 /* Settings, recordings and small extras */
-.top{display:flex;justify-content:flex-end;position:relative;z-index:1}
 .player{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
 audio{width:min(100%,340px);height:44px}
 #panel section{border-top:1px solid var(--line);padding-top:20px}
@@ -110,3 +111,9 @@ a{color:var(--moon)}
   --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='8.5' y='2' width='7' height='12.5' rx='3.5'/%3E%3Cpath d='M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   -webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
 #record.on::before{width:16px;height:16px;border-radius:3px;-webkit-mask:none;mask:none}
+footer .hint{margin:0}
+
+/* Bible verse */
+#verse{margin:12px 0 36px;max-width:640px}
+#verse blockquote{margin:0;font:400 clamp(18px,2.4vw,21px)/1.5 "Young Serif",Georgia,serif;color:var(--moon);text-wrap:pretty}
+#verse figcaption{margin-top:8px;color:var(--soft);font-size:15px}

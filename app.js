@@ -50,34 +50,37 @@ function toast(message, undo) {
 }
 
 /* ---------- The list of dreams ---------- */
-const FILTERS = ['search', 'fplace', 'from', 'to'];
+const FILTERS = ['search', 'ftag', 'fplace', 'from', 'to'];
 let dreams = [], limit = 50;
-const opened = new Set(), picked = new Set();
+const opened = new Set();
 const blank = () => ({ title: '', text: '', date: '', place: '', lat: null, lon: null, tags: [], quick: false, created: '', audio: [] });
 
 async function load() {
   dreams = (await all('dreams')).filter(d => !d.deleted).map(d => ({ ...blank(), ...d.data, id: d.id }))
     .sort((a, b) => b.date.localeCompare(a.date) || b.created.localeCompare(a.created));
-  const tags = ranked(dreams.flatMap(d => d.tags));
-  for (const t of picked) if (!tags.some(([name]) => name === t)) picked.delete(t);
-  const places = ranked(dreams.map(d => d.place)).map(([p]) => p), was = $('fplace').value;
-  $('fplace').replaceChildren(new Option('Any', ''), ...places.map(p => new Option(p, p)));
-  $('fplace').value = places.includes(was) ? was : '';
+  fillChoices('ftag', dreams.flatMap(d => d.tags));
+  fillChoices('fplace', dreams.map(d => d.place));
   draw();
+}
+/* Fills a drop-down in A to Z order, with how many dreams have each choice */
+function fillChoices(id, values) {
+  const list = $(id), was = list.value, found = ranked(values).sort((a, b) => a[0].localeCompare(b[0]));
+  list.replaceChildren(new Option('Any', ''), ...found.map(([v, n]) => new Option(`${v} (${n})`, v)));
+  list.value = found.some(([v]) => v === was) ? was : '';
 }
 function matches() {
   const words = $('search').value.toLowerCase().split(/\s+/).filter(Boolean);
   return dreams.filter(d => {
     const text = [d.title, d.text, d.place, ...d.tags].join(' ').toLowerCase();
-    return words.every(w => text.includes(w)) && [...picked].every(t => d.tags.includes(t))
+    return words.every(w => text.includes(w)) && (!$('ftag').value || d.tags.includes($('ftag').value))
       && (!$('fplace').value || d.place === $('fplace').value)
       && (!$('from').value || d.date >= $('from').value) && (!$('to').value || d.date <= $('to').value);
   });
 }
-function pickTag(t) { picked.has(t) ? picked.delete(t) : picked.add(t); limit = 50; draw(); }
+function pickTag(t) { $('ftag').value = $('ftag').value === t ? '' : t; limit = 50; draw(); }
 
 function draw() {
-  const found = matches(), n = dreams.length, filtering = picked.size || FILTERS.some(id => $(id).value), out = [];
+  const found = matches(), n = dreams.length, filtering = FILTERS.some(id => $(id).value), out = [];
   let month = '';
   for (const d of found.slice(0, limit)) {
     const m = show(d.date, { month: 'long', year: 'numeric' });
@@ -85,8 +88,7 @@ function draw() {
     out.push(card(d));
   }
   $('list').replaceChildren(...out);
-  $('tagbar').replaceChildren(...ranked(dreams.flatMap(d => d.tags)).filter(([t], i) => i < 12 || picked.has(t)).map(([t, k]) => chip(`${t} (${k})`, picked.has(t), () => pickTag(t))));
-  $('find').hidden = !n; $('more').hidden = found.length <= limit; $('clear').hidden = !filtering;
+  $('more').hidden = found.length <= limit; $('clear').hidden = !filtering;
   $('status').textContent = !n ? 'No dreams saved yet. Your first one will appear here.'
     : filtering ? (found.length ? `${found.length} of ${n} dreams match` : 'No dreams match. Try fewer words or clear the filters.')
     : `${n} ${n === 1 ? 'dream' : 'dreams'} saved`;
@@ -100,7 +102,7 @@ function card(d) {
   const p = el('p', d.text || (d.audio.some(x => !x.done) ? 'Voice recording, not turned into text yet' : 'Voice recording'), long && !opened.has(d.id) ? 'short' : ''); body.append(p);
   if (d.place) body.append(el('p', d.place, 'facts'));
   d.audio.forEach(x => body.append(player(x)));
-  d.tags.forEach(t => row.append(chip(t, picked.has(t), () => pickTag(t))));
+  d.tags.forEach(t => row.append(chip(t, $('ftag').value === t, () => pickTag(t))));
   if (long) {
     const b = button(opened.has(d.id) ? 'Show less' : 'Read all', 'link', () => { const o = !opened.has(d.id); o ? opened.add(d.id) : opened.delete(d.id); p.className = o ? '' : 'short'; b.textContent = o ? 'Show less' : 'Read all'; });
     row.append(b);
@@ -298,7 +300,7 @@ async function syncNow() {
 }
 async function drawSync(message) {
   const who = await cloud.account();
-  $('syncstate').textContent = message || (who ? 'Signed in' : cloud.configured ? 'Saved on this device only. Sign in under Settings to sync.' : 'Saved on this device only.');
+  $('syncstate').textContent = message || (who ? 'Signed in' : cloud.configured ? 'Saved on this device only. To sync, press the gear and sign in.' : 'Saved on this device only.');
   $('syncinfo').textContent = !cloud.configured ? 'Not set up yet. The README file that came with this app has the steps. Until then, dreams stay on this device.'
     : who ? 'Signed in as ' + who.email + '.' : 'Sign in with the account you made in Supabase.';
   $('signin').hidden = !cloud.configured || !!who; $('signedin').hidden = !who;
@@ -379,7 +381,7 @@ $('tag').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.prevent
 $('addtag').onclick = () => { takeTag(); $('tag').focus(); };
 $('locate').onclick = locate;
 for (const id of FILTERS) $(id).oninput = () => { limit = 50; draw(); };
-$('clear').onclick = () => { picked.clear(); for (const id of FILTERS) $(id).value = ''; draw(); };
+$('clear').onclick = () => { for (const id of FILTERS) $(id).value = ''; draw(); };
 $('more').onclick = () => { limit += 50; draw(); };
 $('settings').onclick = async () => { $('model').value = await setting('model') || 'base.en'; $('autogeo').checked = !!await setting('autogeo'); await drawSync($('syncstate').textContent); $('panel').showModal(); };
 $('panclose').onclick = () => $('panel').close();
