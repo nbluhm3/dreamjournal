@@ -117,3 +117,23 @@ footer .hint{margin:0}
 #verse{margin:12px 0 36px;max-width:640px}
 #verse blockquote{margin:0;font:400 clamp(18px,2.4vw,21px)/1.5 "Young Serif",Georgia,serif;color:var(--moon);text-wrap:pretty}
 #verse figcaption{margin-top:8px;color:var(--soft);font-size:15px}
+
+/* Menu bar along the bottom, on phones only. Bigger screens keep the buttons at the top */
+#menubar,#searchclose{display:none}
+@media(max-width:600px){
+  #menubar{position:fixed;inset:auto 0 0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#071b22;border-top:1px solid var(--line)}
+  #menubar button{display:grid;justify-items:center;gap:3px;min-height:56px;padding:2px 0;border:0;border-radius:12px;color:var(--soft);font-size:13px;line-height:1.3}
+  #menubar svg{box-sizing:content-box;padding:3px 14px;border-radius:999px}
+  #menubar .first{color:var(--ink);font-weight:600}
+  #menubar .first svg{background:var(--accent);color:var(--on-accent)}
+  header .row,#settings{display:none}   /* these moved into the bar */
+  /* The Search screen: search box and filters show here, and not on the front page */
+  body:not(.searching) #find,.searching header,.searching #verse{display:none}
+  .searching #find{padding-top:14px}
+  #searchclose{display:block;float:right}
+  #find label[for=search]{font:400 24px/44px "Young Serif",Georgia,serif;margin-bottom:12px}
+  .searching #menubar [data-press=search]{color:var(--moon);font-weight:600}
+  footer{padding-bottom:130px}
+  #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+}

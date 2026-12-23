@@ -77,7 +77,7 @@ function matches() {
       && (!$('from').value || d.date >= $('from').value) && (!$('to').value || d.date <= $('to').value);
   });
 }
-function pickTag(t) { $('ftag').value = $('ftag').value === t ? '' : t; limit = 50; draw(); }
+function pickTag(t) { if (phone.matches) openSearch(); $('ftag').value = $('ftag').value === t ? '' : t; limit = 50; draw(); }
 
 function draw() {
   const found = matches(), n = dreams.length, filtering = FILTERS.some(id => $(id).value), out = [];
@@ -172,7 +172,11 @@ async function toText(x) {
 let form = null, before = [], recorder = null, starting = false, saving = false;
 
 function keepDraft() { if (form && !form.id) setSetting('draft', form.text.trim() || form.title || form.tags.length || form.audio.length ? form : null); }
-async function drawDraft() { $('new').textContent = await setting('draft') ? 'Continue your draft' : 'Write a dream'; }
+async function drawDraft() {
+  const draft = await setting('draft');
+  $('new').textContent = draft ? 'Continue your draft' : 'Write a dream';
+  if ($('newlabel')) $('newlabel').textContent = draft ? 'Your draft' : 'New dream';
+}
 
 async function openEditor(dream, quick) {
   form = dream ? { ...structuredClone(dream), quick: false } : { ...blank(), ...await setting('draft'), quick: !!quick };
@@ -384,6 +388,27 @@ for (const id of FILTERS) $(id).oninput = () => { limit = 50; draw(); };
 $('clear').onclick = () => { for (const id of FILTERS) $(id).value = ''; draw(); };
 $('more').onclick = () => { limit += 50; draw(); };
 $('settings').onclick = async () => { $('model').value = await setting('model') || 'base.en'; $('autogeo').checked = !!await setting('autogeo'); await drawSync($('syncstate').textContent); $('panel').showModal(); };
+
+/* ---------- Phone menu bar and Search screen ---------- */
+const phone = matchMedia('(max-width:600px)');   // the same width as in style.css
+let homeScroll = 0;
+function openSearch() {
+  if (document.body.classList.contains('searching')) return;
+  homeScroll = scrollY; history.scrollRestoration = 'manual';
+  history.pushState('search', '');   // so the phone's Back button returns to the front page
+  document.body.classList.add('searching'); scrollTo(0, 0);
+}
+addEventListener('popstate', () => {
+  if (!document.body.classList.contains('searching')) return;
+  document.body.classList.remove('searching'); $('clear').click(); scrollTo(0, homeScroll);
+});
+// Each button presses the one named in its data-press. Search and home are screens, so they work differently
+for (const b of document.querySelectorAll('[data-press]')) b.onclick = () => {
+  const name = b.dataset.press;
+  if (name === 'home') history.back();
+  else if (name === 'search') { openSearch(); scrollTo(0, 0); $('search').focus({ preventScroll: true }); }
+  else $(name).click();
+};
 $('panclose').onclick = () => $('panel').close();
 $('model').onchange = () => setSetting('model', $('model').value);
 $('autogeo').onchange = () => setSetting('autogeo', $('autogeo').checked);
