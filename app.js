@@ -182,7 +182,7 @@ async function openEditor(dream, quick) {
   form = dream ? { ...structuredClone(dream), quick: false } : { ...blank(), ...await setting('draft'), quick: !!quick };
   before = form.audio.map(a => a.id);
   $('editor').className = form.quick ? 'quick' : '';
-  $('edtitle').textContent = form.id ? 'Edit dream' : form.quick ? 'Quick capture' : 'New dream';
+  $('edtitle').textContent = form.id ? 'Edit dream' : form.quick ? 'Night capture' : 'New dream';
   $('close').textContent = form.id ? 'Cancel' : 'Close';
   $('discard').hidden = !!form.id; $('error').hidden = true;
   for (const k of ['text', 'title', 'place']) $(k).value = form[k];
