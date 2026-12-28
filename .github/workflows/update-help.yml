@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04   # fixed, so pictures don't change by themselves
     timeout-minutes: 25
     env:
       HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
@@ -31,9 +31,9 @@ jobs:
       - name: Get the screenshot tools
         run: |
           mkdir -p .help-run
-          npm install --silent --prefix .help-run @fontsource/figtree @fontsource/young-serif
+          npm install --silent --prefix .help-run @fontsource/figtree@6.0.0 @fontsource/young-serif@6.0.1
           python3 -m venv .help-run/py
-          .help-run/py/bin/pip install -q playwright pillow
+          .help-run/py/bin/pip install -q playwright==1.66.1 pillow==13.0.0
           .help-run/py/bin/playwright install --with-deps chromium
 
       - name: Retake the screenshots
@@ -114,5 +114,6 @@ jobs:
           if [ -n "$(gh pr list --head help-update --state open --json number --jq '.[].number')" ]; then
             gh pr edit help-update --body-file .help-run/summary.md
           else
-            gh pr create --head help-update --base main --title "Update help center to match the app" --body-file .help-run/summary.md
+            gh pr create --head help-update --base main --title "Update help center to match the app" --body-file .help-run/summary.md \
+              || { echo "::error::Turn on 'Allow GitHub Actions to create and approve pull requests' in this repository's Settings > Actions > General, then run this again."; exit 1; }
           fi
