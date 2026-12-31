@@ -1,7 +1,8 @@
 # How to write help articles for Dream Journal
 
 The readers use the app. They are not developers. Every article follows the same format, so copy it from
-`help/quick-capture.mdx` when you're unsure.
+`help/quick-capture.mdx` when you're unsure. The home page (`help/index.mdx`) is the exception: keep its own layout, with the framed picture
+and the cards.
 
 ## Layout
 
